@@ -1053,12 +1053,11 @@ async function openShare(text) {
 // ===== LINEシェア（リッチ版） =====
 async function shareToLine(campId) {
   try {
-  var [cr, mr, tr, sr, gr, pr, br] = await Promise.all([
+  var [cr, mr, tr, sr, pr, br] = await Promise.all([
     db.from('camps').select('*').eq('id', campId).single(),
     db.from('camp_members').select('*').eq('camp_id', campId),
     db.from('camp_todos').select('*').eq('camp_id', campId),
     db.from('camp_shopping').select('*').eq('camp_id', campId),
-    entryDb(campId).from('camp_gear').select('gear_item_id').eq('camp_id', campId),
     db.from('camp_photos').select('*').eq('camp_id', campId).order('sort_order'),
     db.from('badges').select('*').eq('camp_id', campId).order('created_at')
   ]);
@@ -1153,31 +1152,11 @@ async function shareToLine(campId) {
       L.push(`👥 ${members.map(m => m.headcount > 1 ? `${m.name}(${m.headcount}人)` : m.name).join('・')}`);
       L.push('');
     }
-    var food = todos.filter(t => t.category === 'food');
-    var act  = todos.filter(t => t.category === 'activity');
-    var oth  = todos.filter(t => t.category === 'other');
-    if (todos.length) {
-      L.push('📝 やること');
-      if (food.length) L.push(`   🍳 ${food.map(t=>t.text).join('・')}`);
-      if (act.length)  L.push(`   🎯 ${act.map(t=>t.text).join('・')}`);
-      if (oth.length)  L.push(`   ✨ ${oth.map(t=>t.text).join('・')}`);
-      L.push('');
-    }
     if (shopping.length) {
       L.push('🛒 買い出し');
       var byA = {};
       shopping.forEach(s => { var a = s.assignee || 'その他'; (byA[a]=byA[a]||[]).push(s.item); });
       Object.entries(byA).forEach(([a, items]) => L.push(`   ${a}：${items.join('・')}`));
-      L.push('');
-    }
-    var selectedGearIds = new Set((gr.data || []).map(g => g.gear_item_id));
-    var selectedGear = gearItems.filter(g => selectedGearIds.has(g.id));
-    if (selectedGear.length) {
-      L.push('🎒 持ち物');
-      GEAR_CATS.forEach(cat => {
-        var items = selectedGear.filter(g => g.category === cat.key);
-        if (items.length) L.push(`   ${cat.icon} ${items.map(g => g.name).join('・')}`);
-      });
       L.push('');
     }
   }
