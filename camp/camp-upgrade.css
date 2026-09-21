@@ -29,3 +29,12 @@
 .recommendation-options summary{font-size:13px;color:var(--green);cursor:pointer;min-height:44px;padding:12px 0}.recommendation-status{font-size:12px;color:var(--green);margin-top:8px;overflow-wrap:anywhere}.recommendation-status:empty{display:none}
 #detailContent:not([data-stage=prepare]) .camp-recommendations{display:none}
 @media(max-width:480px){.camp-inline-form{grid-template-columns:minmax(0,1fr) auto}.camp-inline-form input{grid-column:1/-1}.camp-inline-form select{width:100%}.camp-entry-footer input{width:0}}
+/* Give the four destinations a little space and a subtle raised surface. */
+#detailContent > .camp-tabs{margin:20px 16px 24px;padding:8px;gap:6px;border:1px solid #dce8ef;border-radius:19px;background:#fafdff;box-shadow:0 5px 14px #244b6010,inset 0 1px 0 #fff}
+#detailContent > .camp-tabs button{min-width:0;min-height:46px;padding:10px 5px;border:1px solid transparent;border-radius:12px;background:transparent;color:#537184;font-family:inherit;font-size:14px;font-weight:500;line-height:1.5;cursor:pointer;box-shadow:none;transition:background .15s ease,box-shadow .15s ease,transform .15s ease}
+#detailContent > .camp-tabs button[aria-pressed=true]{background:linear-gradient(150deg,#347f9d,#256482);color:#fff;border-color:#2c708e;box-shadow:0 3px 0 #1d536d,0 5px 9px #235d7c20,inset 0 1px 0 #ffffff24;transform:translateY(-1px)}
+@media(hover:hover){#detailContent > .camp-tabs button:not([aria-pressed=true]):hover{background:#edf5fa;color:#245f7b}}
+#detailContent > .camp-tabs button:active{transform:translateY(1px)}
+#detailContent > .camp-tabs button:focus-visible{outline:3px solid #73b4ce;outline-offset:3px}
+@media(max-width:360px){#detailContent > .camp-tabs{margin-left:12px;margin-right:12px;padding:6px;gap:4px}#detailContent > .camp-tabs button{font-size:13px}}
+@media(prefers-reduced-motion:reduce){#detailContent > .camp-tabs button{transition:none}}
