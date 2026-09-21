@@ -2,6 +2,28 @@
 var campConfig, campGearRows = [], originalTodos = [], originalShopping = [], sharedCampId = null;
 var campSyncTimer, campSyncBusy = false, pendingCampWrites = 0;
 var entryClient, entryClientCamp, gearReturnCamp = null;
+var notePreviewObserver, notePreviewNodes = new Set(), notePreviewId = 0;
+
+function installNotePreviews() {
+  function measure(text) {
+    if(!text.clientHeight || text.classList.contains('is-expanded'))return;
+    text.nextElementSibling.hidden=text.scrollHeight<=text.clientHeight+1;
+  }
+  if(!notePreviewObserver)notePreviewObserver=new ResizeObserver(entries=>entries.forEach(entry=>measure(entry.target)));
+  notePreviewNodes.forEach(text=>{if(!text.isConnected){notePreviewObserver.unobserve(text);notePreviewNodes.delete(text);}});
+  document.querySelectorAll('#detailContent .notes-text,#entries-memo .camp-entry-body').forEach(text=>{
+    if(notePreviewNodes.has(text))return;
+    text.classList.add('camp-note-preview');text.id='camp-note-preview-'+(++notePreviewId);
+    var button=document.createElement('button');button.type='button';button.className='camp-note-more';button.textContent='more';button.hidden=true;
+    button.setAttribute('aria-expanded','false');button.setAttribute('aria-controls',text.id);
+    button.onclick=()=>{
+      var expanded=text.classList.toggle('is-expanded');
+      button.textContent=expanded?'閉じる':'more';button.setAttribute('aria-expanded',String(expanded));
+    };
+    text.after(button);notePreviewNodes.add(text);notePreviewObserver.observe(text);
+    requestAnimationFrame(()=>measure(text));
+  });
+}
 
 function campNotice(message) {
   document.getElementById('familyStatus').textContent = message;
@@ -64,6 +86,7 @@ function renderCollaboration(camp) {
   document.getElementById('expPaidByInput').setAttribute('aria-label','支払った人');
   document.getElementById('expAmountInput').min='1';
   mountCampRecommendations(camp);
+  installNotePreviews();
 }
 
 async function addSharedItem(event, kind) {
@@ -114,6 +137,7 @@ async function refreshCampEntries(campId) {
     // Preserve an opened email and selection when there are no remote changes.
     if(el.dataset.content!==html){el.innerHTML=html;el.dataset.content=html;}
   });
+  installNotePreviews();
   return !result.error;
 }
 
