@@ -13,15 +13,6 @@ function formatCampEntryText(value) {
   ).join('');
 }
 
-function campIcon(type) {
-  var paths = {
-    prepare: '<rect x="17" y="19" width="30" height="37" rx="10" fill="#dfad68"/><path d="M25 20v-4a7 7 0 0 1 14 0v4M17 34h30M26 38h12v10H26z"/>',
-    day: '<path d="M7 51 31 14l26 37Z" fill="#e7b56f"/><path d="m20 51 11-24 13 24M31 14v-5M7 51h50"/><circle cx="51" cy="15" r="6" fill="#f0cb75" stroke="none"/>',
-    memories: '<rect x="10" y="17" width="44" height="35" rx="9" fill="#e0b776"/><circle cx="32" cy="34" r="11" fill="#fff9ed"/><path d="m21 17 4-6h14l4 6M45 25h2"/>'
-  };
-  return '<svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="#285b47" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">'+paths[type]+'</svg>';
-}
-
 function entryDb(campId) {
   if (entryClientCamp !== campId) {
     entryClient = window.supabase.createClient(campConfig.supabaseUrl, campConfig.supabaseKey, {
@@ -53,11 +44,8 @@ function renderCollaboration(camp) {
     back.onclick=()=>document.querySelector('.camp-tabs [data-stage=overview]').click();
   }
   var body = document.querySelector('#detailContent .detail-body');
-  body.insertAdjacentHTML('afterbegin', `
-    <section class="detail-section camp-stage-card" data-stages="prepare">${campIcon('prepare')}<div><span class="camp-eyebrow">BEFORE THE TRIP</span><h3>楽しみは、準備から。</h3><p>やりたいことも、持ち物も。みんなで少しずつ。</p><p id="campProgress" class="camp-progress" role="status"></p></div></section>
-    <section class="detail-section camp-stage-card" data-stages="day">${campIcon('day')}<div><span class="camp-eyebrow">LET’S GO CAMPING</span><h3>今日は、外で遊ぼう。</h3><p>積み込み・買い出しをチェック。支払いもここに。</p></div></section>
-    <section class="detail-section camp-stage-card" data-stages="memories">${campIcon('memories')}<div><span class="camp-eyebrow">GOOD TIMES, TOGETHER</span><h3>また行きたくなる思い出。</h3><p>写真と気づきを、次のキャンプへ。</p></div></section>
-    <section class="detail-section camp-share" data-stages="prepare overview"><div><strong>リンクを送って、一緒に準備</strong><p class="camp-help">開いたみんなが追加・チェックできます。</p></div><button class="camp-secondary" onclick="copyCampLink()">共有リンクをコピー</button></section>`);
+  body.insertAdjacentHTML('afterbegin', `<section class="detail-section camp-share" data-stages="prepare overview"><button class="camp-secondary" onclick="copyCampLink()">共有リンクをコピー</button><p class="camp-help">リンクを開いた人が追加・チェックできます。</p></section>`);
+  document.getElementById('detailTodos').insertAdjacentHTML('beforebegin','<p id="campProgress" class="camp-help" role="status"></p>');
   document.getElementById('detailTodos').insertAdjacentHTML('afterend', `
     <form class="camp-inline-form" onsubmit="addSharedItem(event,'todo')"><label class="sr-only" for="quickTodo">やりたいこと</label><input id="quickTodo" name="text" placeholder="例：焚き火でマシュマロ" maxlength="500" required><select name="category" aria-label="やりたいことの種類"><option value="activity">遊び</option><option value="food">料理</option><option value="other">その他</option></select><button class="camp-primary" type="submit">追加</button><p class="camp-form-status" role="status"></p></form>`);
   document.getElementById('detailShopping').insertAdjacentHTML('afterend', `
