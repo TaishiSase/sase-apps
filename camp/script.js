@@ -18,6 +18,7 @@ var pendingPhotoSlot  = null;
 var pendingPhotoId    = null;
 var pendingPhotoFile  = null;
 var gearItems = [];
+var gearEditorId = null;
 var wishlistItems = [];
 var allBadges = [];
 var badgeTargetCampId = null;
@@ -170,7 +171,7 @@ async function showCampDetail(campId) {
     db.from('camp_shopping').select('*').eq('camp_id', campId).order('created_at'),
     db.from('camp_photos').select('*').eq('camp_id', campId).order('sort_order'),
     db.from('camp_expenses').select('*').eq('camp_id', campId).order('created_at'),
-    db.from('camp_gear').select('*').eq('camp_id', campId)
+    entryDb(campId).from('camp_gear').select('*').eq('camp_id', campId)
   ]);
 
   if (cr.error) { document.getElementById('detailContent').innerHTML = '<p style="padding:24px">読み込みエラー</p>'; return; }
@@ -1075,7 +1076,7 @@ async function shareToLine(campId) {
     db.from('camp_members').select('*').eq('camp_id', campId),
     db.from('camp_todos').select('*').eq('camp_id', campId),
     db.from('camp_shopping').select('*').eq('camp_id', campId),
-    db.from('camp_gear').select('gear_item_id').eq('camp_id', campId),
+    entryDb(campId).from('camp_gear').select('gear_item_id').eq('camp_id', campId),
     db.from('camp_photos').select('*').eq('camp_id', campId).order('sort_order'),
     db.from('badges').select('*').eq('camp_id', campId).order('created_at')
   ]);
@@ -1214,6 +1215,7 @@ async function loadGearItems() {
   if (!db) return;
   var { data } = await db.from('gear_items').select('*').order('created_at');
   gearItems = data || [];
+  gearEditorId = (await db.auth.getSession()).data.session?.user.id || null;
 }
 
 function showGearView() {
@@ -1238,8 +1240,7 @@ function renderGearView() {
     items.forEach(g => {
       html += `<div class="gear-item-row">
         <span class="gear-item-name">${esc(g.name)}</span>
-        <button class="btn-gear-edit" onclick="showEditGearModal('${g.id}','${esc(g.name)}','${g.category}')">編集</button>
-        <button class="btn-gear-del" onclick="deleteGearItem('${g.id}')">×</button>
+        ${!gearEditorId || g.created_by===gearEditorId ? `<button class="btn-gear-edit" onclick="showEditGearModal('${g.id}')">編集</button><button class="btn-gear-del" aria-label="器具を削除" onclick="deleteGearItem('${g.id}')">×</button>` : ''}
       </div>`;
     });
     html += '</div>';
@@ -1260,6 +1261,8 @@ function showAddGearModal() {
 }
 
 function showEditGearModal(id, name, category) {
+  var gear=gearItems.find(g=>g.id===id);if(!gear)return;
+  name=gear.name;category=gear.category;
   editingGearId = id;
   document.getElementById('gearNameInput').value = name;
   document.getElementById('gearCategoryInput').value = category;
@@ -1280,7 +1283,7 @@ async function saveGearItem() {
   if (!name) { alert('器具名を入力してください'); return; }
 
   if (editingGearId) {
-    var { error } = await db.from('gear_items').update({ name, category }).eq('id', editingGearId);
+    var { error } = await db.from('gear_items').update({ name, category }).eq('id', editingGearId).select('id').single();
     if (error) { alert('更新に失敗しました'); return; }
   } else {
     var { error } = await db.from('gear_items').insert({ name, category });
@@ -1293,7 +1296,7 @@ async function saveGearItem() {
 
 async function deleteGearItem(id) {
   if (!confirm('この器具を削除しますか？')) return;
-  var { error } = await db.from('gear_items').delete().eq('id', id);
+  var { error } = await db.from('gear_items').delete().eq('id', id).select('id').single();
   if (error) { alert('削除に失敗しました'); return; }
   await loadGearItems();
   renderGearView();

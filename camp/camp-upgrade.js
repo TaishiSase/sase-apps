@@ -20,7 +20,7 @@ function entryDb(campId) {
   if (entryClientCamp !== campId) {
     entryClient = window.supabase.createClient(campConfig.supabaseUrl, campConfig.supabaseKey, {
       global: { headers: { 'x-camp-id': campId } },
-      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
+      accessToken: async () => (await db.auth.getSession()).data.session?.access_token || null
     });
     entryClientCamp = campId;
   }
@@ -156,7 +156,7 @@ function buildGearSectionHtml(selectedIds) {
 async function toggleCampGear(id, checked, input) {
   var campId=currentCampId;input.disabled=true;pendingCampWrites++;
   try{
-    var r=checked?await db.from('camp_gear').insert({camp_id:campId,gear_item_id:id}).select('*').single():await db.from('camp_gear').delete().eq('camp_id',campId).eq('gear_item_id',id).select('id');
+    var r=checked?await entryDb(campId).from('camp_gear').insert({camp_id:campId,gear_item_id:id}).select('*').single():await entryDb(campId).from('camp_gear').delete().eq('camp_id',campId).eq('gear_item_id',id).select('id');
     if(r.error)throw r.error;
     await syncCampLists(campId);
   }catch(e){input.checked=!checked;campNotice('持ち物を保存できませんでした。もう一度お試しください。');}
@@ -166,7 +166,7 @@ async function toggleCampGear(id, checked, input) {
 async function togglePackedGear(id, checked, input) {
   var campId=currentCampId;input.disabled=true;pendingCampWrites++;
   try{
-    var r=await db.from('camp_gear').update({is_packed:checked}).eq('camp_id',campId).eq('gear_item_id',id).select('id').single();
+    var r=await entryDb(campId).from('camp_gear').update({is_packed:checked}).eq('camp_id',campId).eq('gear_item_id',id).select('id').single();
     if(r.error||!r.data)throw r.error||Error('保存できませんでした');
     await syncCampLists(campId);
   }catch(e){input.checked=!checked;campNotice('積み込みチェックを保存できませんでした。もう一度お試しください。');}
@@ -177,7 +177,7 @@ async function syncCampLists(campId) {
   var results=await Promise.all([
     db.from('camp_todos').select('*').eq('camp_id',campId).order('created_at'),
     db.from('camp_shopping').select('*').eq('camp_id',campId).order('created_at'),
-    db.from('camp_gear').select('*').eq('camp_id',campId),
+    entryDb(campId).from('camp_gear').select('*').eq('camp_id',campId),
     db.from('gear_items').select('*').order('created_at')
   ]);
   if(currentCampId!==campId||!document.getElementById('viewDetail').classList.contains('active'))return;
