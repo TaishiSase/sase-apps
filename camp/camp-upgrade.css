@@ -38,3 +38,4 @@
 #detailContent > .camp-tabs button:focus-visible{outline:3px solid #73b4ce;outline-offset:3px}
 @media(max-width:360px){#detailContent > .camp-tabs{margin-left:12px;margin-right:12px;padding:6px;gap:4px}#detailContent > .camp-tabs button{font-size:13px}}
 @media(prefers-reduced-motion:reduce){#detailContent > .camp-tabs button{transition:none}}
+#viewDetail .header-actions{align-items:center;gap:8px}.camp-share-icon{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:10px;border:0;border-radius:12px;background:#ffffff12;color:inherit;cursor:pointer;flex-shrink:0}.camp-share-icon svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.camp-share-icon:hover{background:#ffffff24}.camp-share-icon:focus-visible{outline:2px solid currentColor;outline-offset:2px}

@@ -44,7 +44,6 @@ function renderCollaboration(camp) {
     back.onclick=()=>document.querySelector('.camp-tabs [data-stage=overview]').click();
   }
   var body = document.querySelector('#detailContent .detail-body');
-  body.insertAdjacentHTML('afterbegin', `<section class="detail-section camp-share" data-stages="prepare overview"><button class="camp-secondary" onclick="copyCampLink()">共有リンクをコピー</button><p class="camp-help">リンクを開いた人が追加・チェックできます。</p></section>`);
   document.getElementById('detailTodos').insertAdjacentHTML('beforebegin','<p id="campProgress" class="camp-help" role="status"></p>');
   document.getElementById('detailTodos').insertAdjacentHTML('afterend', `
     <form class="camp-inline-form" onsubmit="addSharedItem(event,'todo')"><label class="sr-only" for="quickTodo">やりたいこと</label><input id="quickTodo" name="text" placeholder="例：焚き火でマシュマロ" maxlength="500" required><select name="category" aria-label="やりたいことの種類"><option value="activity">遊び</option><option value="food">料理</option><option value="other">その他</option></select><button class="camp-primary" type="submit">追加</button><p class="camp-form-status" role="status"></p></form>`);
