@@ -66,6 +66,23 @@ function renderCollaboration(camp) {
     back.onclick=()=>document.querySelector('.camp-tabs [data-stage=overview]').click();
   }
   var body = document.querySelector('#detailContent .detail-body');
+  var cover = window.CAMP_COVERS && window.CAMP_COVERS[camp.id];
+  if (cover) {
+    var figure = document.createElement('figure');
+    figure.className = 'detail-section camp-cover';
+    figure.dataset.stages = 'overview';
+    var coverImage = document.createElement('img');
+    coverImage.src = cover.src; coverImage.alt = cover.alt || 'キャンプのイメージ';
+    coverImage.width = 1672; coverImage.height = 941;
+    coverImage.fetchPriority = 'high';
+    coverImage.onerror = () => figure.remove();
+    figure.append(coverImage);
+    if (cover.generated) {
+      var caption = document.createElement('figcaption');
+      caption.textContent = 'AIイメージ'; figure.append(caption);
+    }
+    body.prepend(figure);
+  }
   document.getElementById('detailTodos').insertAdjacentHTML('beforebegin','<p id="campProgress" class="camp-help" role="status"></p>');
   document.getElementById('detailTodos').insertAdjacentHTML('afterend', `
     <form class="camp-inline-form" onsubmit="addSharedItem(event,'todo')"><label class="sr-only" for="quickTodo">やりたいこと</label><input id="quickTodo" name="text" placeholder="例：焚き火でマシュマロ" maxlength="500" required><select name="category" aria-label="やりたいことの種類"><option value="activity">遊び</option><option value="food">料理</option><option value="other">その他</option></select><button class="camp-primary" type="submit">追加</button><p class="camp-form-status" role="status"></p></form>`);

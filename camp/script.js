@@ -391,6 +391,7 @@ function setupCampTabs(camp){
     if (!section.dataset.stages) section.dataset.stages=/やりたい|買い出し|持ち物/.test(text)?'prepare day':/費用/.test(text)?'day memories':/写真|評価|バッジ/.test(text)?'memories':/メモ/.test(text)?'prepare day memories':'overview day';
   });
   var initial=camp.status==='completed'?'memories':camp.status==='camping'?'day':'prepare';
+  if (sharedCampId && window.CAMP_COVERS && window.CAMP_COVERS[camp.id]) initial='overview';
   try{var saved=sessionStorage.getItem('camp-stage:'+camp.id);if(['overview','prepare','day','memories'].includes(saved))initial=saved;}catch(e){}
   function select(stage){
     document.getElementById('detailContent').dataset.stage=stage;
