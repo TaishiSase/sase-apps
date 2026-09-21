@@ -24,7 +24,7 @@ function mountCampRecommendations(camp) {
   ['todo','shopping'].forEach(kind=>{
     var list=document.getElementById(kind==='todo'?'detailTodos':'detailShopping');
     list.parentElement.querySelector('.camp-inline-form').insertAdjacentHTML('afterend',
-      `<div class="camp-recommendations" id="recommendations-${kind}"><h4>過去のキャンプから、もう一度</h4><p class="camp-help">${kind==='todo'?'やったこと・過去に登録したこと':'買ったもの・過去に登録したもの'}をワンタップで追加。</p><div class="recommendation-options">候補を読み込み中…</div><p class="recommendation-status" role="status"></p></div>`);
+      `<details class="camp-recommendations" id="recommendations-${kind}"><summary>過去のキャンプから追加</summary><div class="recommendation-options">候補を読み込み中…</div><p class="recommendation-status" role="status"></p></details>`);
   });
   loadCampRecommendations(camp.id,campRecommendations.request);
 }

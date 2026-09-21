@@ -26,14 +26,14 @@ function entryDb(campId) {
 
 function entrySection(kind, title, help, placeholder, stages) {
   return `<section class="detail-section shared-section" data-stages="${stages}">
-    <h3 class="detail-section-title">${title}</h3><p class="camp-help">${help}</p>
+    <h3 class="detail-section-title">${title}</h3>
     <div id="entries-${kind}" class="camp-entries" aria-live="polite">読み込み中…</div>
-    <form class="camp-entry-form" onsubmit="addCampEntry(event,'${kind}')">
+    <details class="camp-entry-compose"><summary>＋ ${kind==='email'?'メールを追加':kind==='feedback'?'振り返りを追加':'メモを追加'}</summary><form class="camp-entry-form" onsubmit="addCampEntry(event,'${kind}')">
       <label for="entry-${kind}">${kind==='email'?'メール本文':kind==='feedback'?'振り返り・次回に向けて':'みんなへのメモ'}</label>
-      <textarea id="entry-${kind}" name="body" rows="${kind==='email'?6:3}" maxlength="20000" placeholder="${placeholder}" required></textarea>
+      <textarea id="entry-${kind}" name="body" rows="${kind==='email'?3:2}" maxlength="20000" placeholder="${placeholder}" required></textarea>
       <div class="camp-entry-footer"><input name="author" aria-label="投稿する人の名前（任意）" maxlength="80" placeholder="名前（任意）"><button class="camp-primary" type="submit">${kind==='email'?'メールを保存':'追加する'}</button></div>
       <p class="camp-form-status" role="status"></p>
-    </form></section>`;
+    </form></details></section>`;
 }
 
 function renderCollaboration(camp) {
@@ -50,7 +50,7 @@ function renderCollaboration(camp) {
   document.getElementById('detailShopping').insertAdjacentHTML('afterend', `
     <form class="camp-inline-form" onsubmit="addSharedItem(event,'shopping')"><label class="sr-only" for="quickShopping">買うもの</label><input id="quickShopping" name="text" placeholder="例：お肉、氷、飲み物" maxlength="500" required><select name="assignee" aria-label="買い出し担当"><option value="">担当未定</option>${currentCampMembers.map(m=>`<option value="${esc(m.name)}">${esc(m.name)}</option>`).join('')}</select><button class="camp-primary" type="submit">追加</button><p class="camp-form-status" role="status"></p></form>`);
   var gear = document.getElementById('campGearList');
-  gear.insertAdjacentHTML('beforebegin', '<p class="camp-help">持参する器具を選び、積み込んだらチェック。器具リストとつながっています。</p><button class="camp-secondary camp-gear-link" onclick="openCampGear()">器具リストを開く・追加する →</button>');
+  gear.insertAdjacentHTML('beforebegin', '<button class="camp-secondary camp-gear-link" onclick="openCampGear()">器具リストを開く・追加する →</button>');
   var actions = body.querySelector('.detail-actions');
   actions.insertAdjacentHTML('beforebegin',
     entrySection('memo','共有メモ','連絡事項や持ち寄りの相談を、ひとつずつ残せます。','例：集合前にスーパーへ寄ります。','prepare day')+
@@ -110,7 +110,7 @@ async function refreshCampEntries(campId) {
     if(result.error){ if(!el.dataset.loaded)el.textContent='読み込めませんでした。通信を確認して、更新してください。'; return; }
     el.dataset.loaded='true';
     var rows=(result.data||[]).filter(e=>e.kind===kind);
-    var html=rows.map(e=>`<article class="camp-entry"><div class="camp-entry-meta"><span>${esc(e.author||'メンバー')} · ${esc(new Date(e.created_at).toLocaleString('ja-JP',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}))}</span><button class="camp-entry-delete" aria-label="投稿を削除" onclick="deleteCampEntry('${e.id}',this)">削除</button></div>${kind==='email'?'<details><summary>'+esc(e.body.split('\n')[0].slice(0,70))+'</summary>':''}<p class="camp-entry-body">${formatCampEntryText(e.body)}</p>${kind==='email'?'</details>':''}</article>`).join('')||'<p class="camp-empty">まだ投稿はありません。最初のひとことをどうぞ。</p>';
+    var html=rows.map(e=>`<article class="camp-entry"><div class="camp-entry-meta"><span>${esc(e.author||'メンバー')} · ${esc(new Date(e.created_at).toLocaleString('ja-JP',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}))}</span><button class="camp-entry-delete" aria-label="投稿を削除" onclick="deleteCampEntry('${e.id}',this)">削除</button></div>${kind==='email'?'<details><summary>'+esc(e.body.split('\n')[0].slice(0,70))+'</summary>':''}<p class="camp-entry-body">${formatCampEntryText(e.body)}</p>${kind==='email'?'</details>':''}</article>`).join('')||'';
     // Preserve an opened email and selection when there are no remote changes.
     if(el.dataset.content!==html){el.innerHTML=html;el.dataset.content=html;}
   });
@@ -143,7 +143,7 @@ function buildGearSectionHtml(selectedIds) {
   return `<p class="camp-gear-count">持参 ${selected.size}点 · 積み込み済み ${packed.size}点</p>`+GEAR_CATS.map(cat=>{
     var items=gearItems.filter(g=>g.category===cat.key);if(!items.length)return '';
     var chosen=items.filter(g=>selected.has(g.id)).length;
-    return `<details class="gear-check-category" data-category="${cat.key}" ${chosen?'open':''}><summary class="gear-check-cat-label">${cat.icon} ${cat.label}<span> ${chosen} / ${items.length}点</span></summary>`+items.map(g=>`<div class="camp-gear-row ${selected.has(g.id)?'selected':''}"><label class="gear-check-label"><input type="checkbox" ${selected.has(g.id)?'checked':''} onchange="toggleCampGear('${g.id}',this.checked,this)"><span>${esc(g.name)}</span><small>持参する</small></label>${selected.has(g.id)?`<label class="camp-packed"><input type="checkbox" ${packed.has(g.id)?'checked':''} onchange="togglePackedGear('${g.id}',this.checked,this)">積み込み済み</label>`:''}</div>`).join('')+'</details>';
+    return `<details class="gear-check-category" data-category="${cat.key}"><summary class="gear-check-cat-label">${cat.icon} ${cat.label}<span> ${chosen} / ${items.length}点</span></summary>`+items.map(g=>`<div class="camp-gear-row ${selected.has(g.id)?'selected':''}"><label class="gear-check-label"><input type="checkbox" ${selected.has(g.id)?'checked':''} onchange="toggleCampGear('${g.id}',this.checked,this)"><span>${esc(g.name)}</span><small>持参する</small></label>${selected.has(g.id)?`<label class="camp-packed"><input type="checkbox" ${packed.has(g.id)?'checked':''} onchange="togglePackedGear('${g.id}',this.checked,this)">積み込み済み</label>`:''}</div>`).join('')+'</details>';
   }).join('');
 }
 
