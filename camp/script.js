@@ -84,11 +84,13 @@ async function init() {
   try {
     var res = await fetch('config.json');
     var cfg = await res.json();
+    campConfig = cfg;
     db = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseKey);
- if(!(await FamilyAccount.requireSession(db)))return;
-    await Promise.all([loadCamps(), loadFavoriteGroups(), loadGearItems(), loadWishlistItems(), loadBadges()]);
-    renderBadgeStrip();
     var campParam = new URLSearchParams(location.search).get('camp');
+    sharedCampId = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(campParam || '') ? campParam : null;
+    if (window.FamilyAccount && !sharedCampId && !(await FamilyAccount.requireSession(db))) return;
+    await Promise.all(sharedCampId ? [loadGearItems()] : [loadCamps(), loadFavoriteGroups(), loadGearItems(), loadWishlistItems(), loadBadges()]);
+    renderBadgeStrip();
     if (campParam) await showCampDetail(campParam);
   } catch (e) {
     console.error('init error', e);
@@ -103,7 +105,7 @@ function showView(name) {
   document.getElementById('view' + name[0].toUpperCase() + name.slice(1)).classList.add('active');
   window.scrollTo(0, 0);
 }
-function showListView() { currentCampId = null; showView('list'); }
+function showListView() { if(sharedCampId){showCampDetail(sharedCampId);return;} currentCampId = null; showView('list'); }
 
 // ===== キャンプ一覧 =====
 async function loadCamps() {
@@ -168,11 +170,14 @@ async function showCampDetail(campId) {
     db.from('camp_shopping').select('*').eq('camp_id', campId).order('created_at'),
     db.from('camp_photos').select('*').eq('camp_id', campId).order('sort_order'),
     db.from('camp_expenses').select('*').eq('camp_id', campId).order('created_at'),
-    db.from('camp_gear').select('gear_item_id').eq('camp_id', campId)
+    db.from('camp_gear').select('*').eq('camp_id', campId)
   ]);
 
   if (cr.error) { document.getElementById('detailContent').innerHTML = '<p style="padding:24px">読み込みエラー</p>'; return; }
 
+  if (currentCampId !== campId) return;
+  if ([mr,tr,sr,pr,er,gr].some(r => r.error)) { document.getElementById('detailContent').innerHTML = '<p class="empty-msg">情報を読み込めませんでした。通信を確認して開き直してください。</p>'; return; }
+  campGearRows = gr.data || [];
   currentCampMembers = mr.data || [];
   renderDetail(cr.data, mr.data || [], tr.data || [], sr.data || [], pr.data || [], er.data || [], (gr.data || []).map(g => g.gear_item_id));
 
@@ -385,7 +390,10 @@ function renderDetail(camp, members, todos, shopping, photos, expenses, selected
       <div class="detail-actions">${actionHtml}</div>
     </div>`;
 
+  renderCollaboration(camp);
   setupCampTabs(camp);
+  refreshCampEntries(camp.id);
+  startCampSync(camp.id);
 
   // 天気を非同期取得
   if (camp.status !== 'completed' && camp.start_date) {
@@ -399,11 +407,12 @@ function setupCampTabs(camp){
   var sections=document.querySelectorAll('#detailContent .detail-body > .detail-section');
   sections.forEach(function(section){
     var title=section.querySelector('.detail-section-title'),text=title?title.textContent:'';
-    section.dataset.stages=/やりたい|買い出し|持ち物/.test(text)?'prepare day':/費用/.test(text)?'day':/写真|メモ|評価|バッジ/.test(text)?'memories':'overview day';
+    if (!section.dataset.stages) section.dataset.stages=/やりたい|買い出し|持ち物/.test(text)?'prepare day':/費用/.test(text)?'day memories':/写真|評価|バッジ/.test(text)?'memories':/メモ/.test(text)?'prepare day memories':'overview day';
   });
-  var initial=camp.status==='completed'?'memories':camp.status==='camping'?'day':'overview';
+  var initial=camp.status==='completed'?'memories':camp.status==='camping'?'day':'prepare';
   try{var saved=sessionStorage.getItem('camp-stage:'+camp.id);if(['overview','prepare','day','memories'].includes(saved))initial=saved;}catch(e){}
   function select(stage){
+    document.getElementById('detailContent').dataset.stage=stage;
     sections.forEach(function(section){section.hidden=!section.dataset.stages.split(' ').includes(stage);});
     document.querySelectorAll('.camp-tabs button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.stage===stage));});
     try{sessionStorage.setItem('camp-stage:'+camp.id,stage);}catch(e){}
@@ -411,8 +420,10 @@ function setupCampTabs(camp){
   document.querySelectorAll('.camp-tabs button').forEach(function(b){b.onclick=function(){select(b.dataset.stage);};});select(initial);updatePreparationCount();
 }
 function updatePreparationCount(){
-  var count=document.querySelectorAll('#detailTodos .todo-item:not(.done),#detailShopping .shop-item:not(.done)').length;
-  var b=document.querySelector('.camp-tabs [data-stage="prepare"]');if(b)b.textContent=count?'準備 · '+count:'準備';
+  var rows=document.querySelectorAll('#detailTodos .todo-item,#detailShopping .shop-item');
+  var done=Array.from(rows).filter(r=>r.classList.contains('done')).length;
+  var progress=document.getElementById('campProgress');
+  if(progress) progress.textContent=rows.length ? 'やりたいこと・買い出し：'+done+' / '+rows.length+'件完了' : 'やりたいことや買い出しを追加して、みんなで準備を始めましょう。';
 }
 
 function calcKotoneAge(dateStr) {
@@ -429,6 +440,7 @@ async function startCamping(campId) {
   if (!confirm('キャンプを開始しますか？\nステータスを「キャンプ中」にします。')) return;
   var { error } = await db.from('camps').update({ status: 'camping' }).eq('id', campId);
   if (error) { alert('更新に失敗しました'); return; }
+  try { sessionStorage.setItem('camp-stage:'+campId,'day'); } catch(e) {}
   await loadCamps();
   await showCampDetail(campId);
 }
@@ -606,17 +618,24 @@ function calcSettlement(expenses, members) {
 }
 
 async function addExpense() {
+  var button=document.querySelector('#expenseSection .btn-add-inline');
+  if(button.disabled)return;
+  var campId=currentCampId;
   var desc   = document.getElementById('expDescInput').value.trim();
-  var amount = parseInt(document.getElementById('expAmountInput').value, 10);
+  var amount = Number(document.getElementById('expAmountInput').value);
   var paidBy = document.getElementById('expPaidByInput').value;
-  if (!desc || !amount || !paidBy) { alert('説明・金額・支払い者を全て入力してください'); return; }
-
-  var { error } = await db.from('camp_expenses').insert({ camp_id: currentCampId, description: desc, amount, paid_by: paidBy });
-  if (error) { alert('追加に失敗しました'); return; }
-
-  document.getElementById('expDescInput').value   = '';
-  document.getElementById('expAmountInput').value = '';
-  await refreshExpenses();
+  if (!desc || !Number.isSafeInteger(amount) || amount <= 0 || !paidBy) { alert('内容・1円以上の整数の金額・支払った人を入力してください'); return; }
+  button.disabled=true;
+  try {
+    var result=await db.from('camp_expenses').insert({ camp_id:campId, description:desc, amount, paid_by:paidBy }).select('id').single();
+    if(result.error||!result.data)throw result.error||Error('保存できませんでした');
+    if(currentCampId===campId){
+      document.getElementById('expDescInput').value='';
+      document.getElementById('expAmountInput').value='';
+      await refreshExpenses();
+    }
+  }catch(e){campNotice('支払いを保存できませんでした。入力内容を確認してもう一度お試しください。');}
+  finally{button.disabled=false;}
 }
 
 async function deleteExpense(id) {
@@ -654,13 +673,13 @@ async function toggleShop(id){return updateCampCheck('camp_shopping','sh-',id);}
 
 function todoRow(t) {
   return `<div class="todo-item ${t.is_done?'done':''}" id="td-${t.id}">
-    <button class="todo-check" onclick="toggleTodo('${t.id}',${!t.is_done})">${t.is_done?'✅':'⬜'}</button>
+    <button class="todo-check" aria-label="${esc(t.text)}の完了を切り替え" aria-pressed="${!!t.is_done}" onclick="toggleTodo('${t.id}')">${t.is_done?'✅':'⬜'}</button>
     <span class="todo-text">${esc(t.text)}</span>
   </div>`;
 }
 function shopRow(s) {
   return `<div class="shop-item ${s.is_done?'done':''}" id="sh-${s.id}">
-    <button class="todo-check" onclick="toggleShop('${s.id}',${!s.is_done})">${s.is_done?'✅':'⬜'}</button>
+    <button class="todo-check" aria-label="${esc(s.item)}の購入済みを切り替え" aria-pressed="${!!s.is_done}" onclick="toggleShop('${s.id}')">${s.is_done?'✅':'⬜'}</button>
     <span class="shop-text">${esc(s.item)}</span>
     ${s.assignee ? `<span class="shop-assignee">${esc(s.assignee)}</span>` : ''}
   </div>`;
@@ -702,8 +721,11 @@ async function showEditCampForm(campId) {
   ]);
   var c = cr.data;
   formMembers  = (mr.data || []).map(m => ({ name: m.name, headcount: m.headcount || 1 }));
-  formTodos    = (tr.data || []).map(t => ({ text: t.text, category: t.category, is_done: t.is_done }));
-  formShopping = (sr.data || []).map(s => ({ item: s.item, assignee: s.assignee, is_done: s.is_done }));
+  if ([cr,mr,tr,sr].some(r=>r.error)) { alert('編集データを読み込めませんでした'); return; }
+  originalTodos = structuredClone(tr.data || []);
+  originalShopping = structuredClone(sr.data || []);
+  formTodos = (tr.data || []).map(t => ({ id:t.id, text:t.text, category:t.category, is_done:t.is_done }));
+  formShopping = (sr.data || []).map(s => ({ id:s.id, item:s.item, assignee:s.assignee, is_done:s.is_done }));
 
   document.getElementById('formTitle').textContent      = '編集';
   document.getElementById('fTitle').value               = c.title || '';
@@ -783,17 +805,8 @@ async function saveCamp() {
         formMembers.map(m => ({ camp_id: campId, name: m.name, headcount: m.headcount || 1 }))
       );
 
-    await db.from('camp_todos').delete().eq('camp_id', campId);
-    if (formTodos.length)
-      await db.from('camp_todos').insert(
-        formTodos.map(t => ({ camp_id: campId, text: t.text, category: t.category, is_done: t.is_done }))
-      );
-
-    await db.from('camp_shopping').delete().eq('camp_id', campId);
-    if (formShopping.length)
-      await db.from('camp_shopping').insert(
-        formShopping.map(s => ({ camp_id: campId, item: s.item, assignee: s.assignee || null, is_done: s.is_done }))
-      );
+    await saveListChanges('camp_todos', campId, formTodos, editingCampId ? originalTodos : [], ['text','category','is_done']);
+    await saveListChanges('camp_shopping', campId, formShopping, editingCampId ? originalShopping : [], ['item','assignee','is_done']);
 
     currentCampId = campId;
     await loadCamps();
@@ -959,9 +972,11 @@ async function submitPhoto() {
     var { data: urlData } = db.storage.from(BUCKET).getPublicUrl(path);
     var comment = document.getElementById('photoCommentInput').value.trim() || null;
     if (pendingPhotoId) {
-      await db.from('camp_photos').update({ image_url: urlData.publicUrl, comment }).eq('id', pendingPhotoId);
+      var savedPhoto = await db.from('camp_photos').update({ image_url: urlData.publicUrl, comment }).eq('id', pendingPhotoId).select('id').single();
+      if (savedPhoto.error) throw savedPhoto.error;
     } else {
-      await db.from('camp_photos').insert({ camp_id: currentCampId, photo_type: pendingPhotoType, image_url: urlData.publicUrl, comment, sort_order: pendingPhotoSlot });
+      var savedPhoto = await db.from('camp_photos').insert({ camp_id: currentCampId, photo_type: pendingPhotoType, image_url: urlData.publicUrl, comment, sort_order: pendingPhotoSlot }).select('id').single();
+      if (savedPhoto.error) throw savedPhoto.error;
     }
     hidePhotoModal();
     await showCampDetail(currentCampId);
@@ -1017,6 +1032,7 @@ async function confirmComplete() {
   RATING_CATS.forEach(r => { if (pendingDetailRatings[r.key]) update[r.key] = pendingDetailRatings[r.key]; });
   var { error } = await db.from('camps').update(update).eq('id', pendingCompleteId);
   if (error) { alert('更新に失敗しました'); return; }
+  try { sessionStorage.setItem('camp-stage:'+pendingCompleteId,'memories'); } catch(e) {}
   hideCompleteModal(); await loadCamps(); await showCampDetail(pendingCompleteId);
 }
 
@@ -1281,38 +1297,6 @@ async function deleteGearItem(id) {
   if (error) { alert('削除に失敗しました'); return; }
   await loadGearItems();
   renderGearView();
-}
-
-async function toggleCampGear(gearItemId, checked) {
-  if (checked) {
-    await db.from('camp_gear').insert({ camp_id: currentCampId, gear_item_id: gearItemId });
-  } else {
-    await db.from('camp_gear').delete().eq('camp_id', currentCampId).eq('gear_item_id', gearItemId);
-  }
-}
-
-function buildGearSectionHtml(selectedIds) {
-  if (!gearItems.length) {
-    return `<p class="gear-empty-hint"><span onclick="showGearView()" style="color:var(--green-light);cursor:pointer;text-decoration:underline">器具マスターへ →</span> から器具を登録すると表示されます</p>`;
-  }
-  var selectedSet = new Set(selectedIds);
-  var byCat = {};
-  gearItems.forEach(g => { (byCat[g.category] = byCat[g.category] || []).push(g); });
-  var html = '';
-  GEAR_CATS.forEach(cat => {
-    var items = byCat[cat.key] || [];
-    if (!items.length) return;
-    html += `<div class="gear-check-category"><div class="gear-check-cat-label">${cat.icon} ${cat.label}</div>`;
-    items.forEach(g => {
-      var chk = selectedSet.has(g.id) ? 'checked' : '';
-      html += `<label class="gear-check-label">
-        <input type="checkbox" class="gear-checkbox" ${chk} onchange="toggleCampGear('${g.id}', this.checked)">
-        <span class="gear-check-text">${esc(g.name)}</span>
-      </label>`;
-    });
-    html += '</div>';
-  });
-  return html || '<p class="gear-empty-hint">器具が登録されていません</p>';
 }
 
 async function shareGearListToLine() {
