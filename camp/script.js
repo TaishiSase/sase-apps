@@ -1699,4 +1699,4 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('gearNameInput').addEventListener('keydown',  e => { if (e.key==='Enter'){e.preventDefault();saveGearItem();} });
 });
 
-init();
+document.addEventListener('DOMContentLoaded', init);

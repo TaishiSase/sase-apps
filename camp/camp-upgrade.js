@@ -7,6 +7,12 @@ function campNotice(message) {
   document.getElementById('familyStatus').textContent = message;
 }
 
+function formatCampEntryText(value) {
+  return String(value).split(/(https?:\/\/[^\s<>"']+)/g).map(part=>
+    /^https?:\/\//.test(part)?'<a href="'+esc(part)+'" target="_blank" rel="noopener noreferrer">'+esc(part)+'</a>':esc(part)
+  ).join('');
+}
+
 function campIcon(type) {
   var paths = {
     prepare: '<rect x="17" y="19" width="30" height="37" rx="10" fill="#dfad68"/><path d="M25 20v-4a7 7 0 0 1 14 0v4M17 34h30M26 38h12v10H26z"/>',
@@ -70,6 +76,7 @@ function renderCollaboration(camp) {
   document.getElementById('expAmountInput').setAttribute('aria-label','支払った金額（円）');
   document.getElementById('expPaidByInput').setAttribute('aria-label','支払った人');
   document.getElementById('expAmountInput').min='1';
+  mountCampRecommendations(camp);
 }
 
 async function addSharedItem(event, kind) {
@@ -116,7 +123,7 @@ async function refreshCampEntries(campId) {
     if(result.error){ if(!el.dataset.loaded)el.textContent='読み込めませんでした。通信を確認して、更新してください。'; return; }
     el.dataset.loaded='true';
     var rows=(result.data||[]).filter(e=>e.kind===kind);
-    var html=rows.map(e=>`<article class="camp-entry"><div class="camp-entry-meta"><span>${esc(e.author||'メンバー')} · ${esc(new Date(e.created_at).toLocaleString('ja-JP',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}))}</span><button class="camp-entry-delete" aria-label="投稿を削除" onclick="deleteCampEntry('${e.id}',this)">削除</button></div>${kind==='email'?'<details><summary>'+esc(e.body.split('\n')[0].slice(0,70))+'</summary>':''}<p class="camp-entry-body">${esc(e.body)}</p>${kind==='email'?'</details>':''}</article>`).join('')||'<p class="camp-empty">まだ投稿はありません。最初のひとことをどうぞ。</p>';
+    var html=rows.map(e=>`<article class="camp-entry"><div class="camp-entry-meta"><span>${esc(e.author||'メンバー')} · ${esc(new Date(e.created_at).toLocaleString('ja-JP',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}))}</span><button class="camp-entry-delete" aria-label="投稿を削除" onclick="deleteCampEntry('${e.id}',this)">削除</button></div>${kind==='email'?'<details><summary>'+esc(e.body.split('\n')[0].slice(0,70))+'</summary>':''}<p class="camp-entry-body">${formatCampEntryText(e.body)}</p>${kind==='email'?'</details>':''}</article>`).join('')||'<p class="camp-empty">まだ投稿はありません。最初のひとことをどうぞ。</p>';
     // Preserve an opened email and selection when there are no remote changes.
     if(el.dataset.content!==html){el.innerHTML=html;el.dataset.content=html;}
   });
@@ -192,7 +199,7 @@ async function syncCampLists(campId) {
   var gearEl=document.getElementById('campGearList'), openCategories=Array.from(gearEl.querySelectorAll('details[open]')).map(d=>d.dataset.category);
   gearEl.innerHTML=buildGearSectionHtml(gear.map(g=>g.gear_item_id));
   openCategories.forEach(cat=>{var d=gearEl.querySelector('[data-category="'+cat+'"]');if(d)d.open=true;});
-  updatePreparationCount();return true;
+  updatePreparationCount();renderCampRecommendations();return true;
 }
 
 function startCampSync(campId) {
