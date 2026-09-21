@@ -967,7 +967,8 @@ async function submitPhoto() {
   btn.disabled = true; btn.textContent = 'アップロード中…';
   try {
     var ext  = (pendingPhotoFile.name.split('.').pop() || 'jpg').toLowerCase();
-    var path = `${currentCampId}/${pendingPhotoType}_${pendingPhotoSlot}_${Date.now()}.${ext}`;
+    var photoOwner=(await db.auth.getSession()).data.session?.user.id || 'shared';
+    var path = `${currentCampId}/${photoOwner}/${pendingPhotoType}_${pendingPhotoSlot}_${Date.now()}.${ext}`;
     var { error: upErr } = await db.storage.from(BUCKET).upload(path, pendingPhotoFile, { upsert: false });
     if (upErr) throw upErr;
     var { data: urlData } = db.storage.from(BUCKET).getPublicUrl(path);
