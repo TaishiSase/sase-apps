@@ -189,26 +189,6 @@ async function showCampDetail(campId) {
 function renderDetail(camp, members, todos, shopping, photos, expenses, selectedGearIds) {
   var el = document.getElementById('detailContent');
 
-  // ステップバー
-  var steps = [
-    { key: 'planned',   label: '計画中',    icon: '1' },
-    { key: 'camping',   label: 'キャンプ中', icon: '2' },
-    { key: 'completed', label: '記録完了',   icon: '3' }
-  ];
-  var si = steps.findIndex(s => s.key === camp.status);
-  var stepBarHtml = '<div class="step-bar">';
-  steps.forEach((s, i) => {
-    var dotCls = i < si ? 'done' : i === si ? 'active' : '';
-    stepBarHtml += `<div class="step-item">
-      <div class="step-dot ${dotCls}">${i < si ? '✓' : s.icon}</div>
-      <div class="step-label ${dotCls}">${s.label}</div>
-    </div>`;
-    if (i < steps.length - 1) {
-      stepBarHtml += `<div class="step-line ${i < si ? 'done' : ''}"></div>`;
-    }
-  });
-  stepBarHtml += '</div>';
-
   // メンバー
   var membersHtml = members.length
     ? members.map(m => `<span class="member-chip">${esc(m.name)}${m.headcount > 1 ? `<span style="font-size:11px;color:#52B788;margin-left:2px">(${m.headcount}人)</span>` : ''}</span>`).join('')
@@ -302,7 +282,7 @@ function renderDetail(camp, members, todos, shopping, photos, expenses, selected
   }
 
   el.innerHTML = `
-    ${stepBarHtml}
+
     <div class="detail-hero">
       <div class="detail-status-row">
         <span class="badge ${camp.status}">${statusLabel(camp.status)}</span>
