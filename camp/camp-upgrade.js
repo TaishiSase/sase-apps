@@ -77,10 +77,6 @@ function renderCollaboration(camp) {
     coverImage.fetchPriority = 'high';
     coverImage.onerror = () => figure.remove();
     figure.append(coverImage);
-    if (cover.generated) {
-      var caption = document.createElement('figcaption');
-      caption.textContent = 'AIイメージ'; figure.append(caption);
-    }
     body.prepend(figure);
   }
   document.getElementById('detailTodos').insertAdjacentHTML('beforebegin','<p id="campProgress" class="camp-help" role="status"></p>');

@@ -4,7 +4,7 @@
 
 ## biwako-halloween-five.png
 
-Created with the built-in image generation tool, using the user's supplied five-person photo as the identity reference. The source photo is not included in this repository. This is an imagined scene, labeled AIイメージ in the app, separate from actual memory photos.
+Created with the built-in image generation tool, using the user's supplied five-person photo as the identity reference. The source photo is not included in this repository. This is an imagined scene, separate from actual memory photos. The cover has no overlaid label, as requested by the user.
 
 Generation prompt:
 
