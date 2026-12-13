@@ -1,0 +1,219 @@
+[
+  {
+    "id": "V2XPnP",
+    "venue": "ICCV 2025",
+    "title": "Vehicle-to-Everything Spatio-Temporal Fusion for Multi-Agent Perception and Prediction",
+    "jp": "路車協調で物体認識と軌道予測をつなぐ",
+    "ja": "車載・路側のLiDAR時系列と地図情報を統合し、物体の検出と将来位置の予測を同時に学ぶ。何をいつ送信するかも比較している。",
+    "en": "The model combines LiDAR histories from vehicles and infrastructure with map features to detect objects and forecast motion. The study compares both the timing and content of messages.",
+    "q": "通信遅延を変え、遮蔽直後の位置誤差を車載単独の場合と比べる。",
+    "t": "Vary communication delay and compare position errors just after occlusion against a vehicle-only baseline.",
+    "url": "https://openaccess.thecvf.com/content/ICCV2025/papers/Zhou_V2XPnP_Vehicle-to-Everything_Spatio-Temporal_Fusion_for_Multi-Agent_Perception_and_Prediction_ICCV_2025_paper.pdf",
+    "cat": "軌道予測",
+    "abstract": false,
+    "pdf": true
+  },
+  {
+    "id": "CVIS",
+    "venue": "Accident Analysis & Prevention 2026",
+    "title": "Proactive Safety at CVIS-enabled Intersections: A Framework Based on High-Fidelity Trajectory Reconstruction and Dynamic Risk Assessment",
+    "jp": "交差点で軌道を復元し、危険度を評価する",
+    "ja": "路車協調システムで軌道のノイズを抑えてから危険度を評価する。実交差点のデータを用い、Jetson上で処理を検証した。",
+    "en": "This two-stage approach reconstructs trajectories before assessing risk. The authors tested edge processing on a Jetson device using real intersection data.",
+    "q": "平滑化で急制動の検出が遅れないか、未来の観測を使わずに測る。",
+    "t": "Use only past observations to test whether smoothing delays detection of hard braking.",
+    "url": "https://doi.org/10.1016/j.aap.2026.108410",
+    "cat": "リスク予測",
+    "abstract": true,
+    "pdf": true
+  },
+  {
+    "id": "GSV2X",
+    "venue": "CVPR 2026",
+    "title": "GSV2X: Geometry-Aware Uncertainty Modeling and Orthogonal Fusion for Robust Roadside Perception",
+    "jp": "路側センサの位置合わせ誤差に強い3D認識",
+    "ja": "路側カメラとLiDARの位置合わせに伴う不確実性をモデル化する。交差点で校正値をずらした条件でも物体検出性能を比較した。",
+    "en": "The method models uncertainty in the geometric alignment of roadside cameras and LiDAR. The evaluation includes object detection at intersections with perturbed calibration.",
+    "q": "遠距離と近距離を分け、校正ずれが追跡位置に与える影響を測る。",
+    "t": "Measure how calibration errors affect tracked positions at short and long ranges.",
+    "url": "https://openaccess.thecvf.com/content/CVPR2026/papers/Xu_GSV2X_Geometry-Aware_Uncertainty_Modeling_and_Orthogonal_Fusion_for_Robust_Roadside_CVPR_2026_paper.pdf",
+    "cat": "路側認識",
+    "abstract": false,
+    "pdf": true
+  },
+  {
+    "id": "ConflictWarning",
+    "venue": "Journal of Transportation Engineering, Part A: Systems 2026",
+    "title": "A Conflict Warning Approach Based on Roadside Perception-Driven Trajectory Prediction",
+    "jp": "路側の予測軌道から異常接近を警告する",
+    "ja": "長さの異なる観測履歴、道路形状、車両の相互作用を使って軌道を予測する。高速道路の場面に応じて異常接近の判定基準を変える。",
+    "en": "The model uses variable-length tracks, road topology and interactions to forecast motion. It learns proximity thresholds that adapt to the highway context.",
+    "q": "交差点に移す前に、固定閾値と同じ誤警報数で何秒早く警告できるか比べる。",
+    "t": "Compare warning lead time at the same false-alarm rate before transferring the method to intersections.",
+    "url": "https://doi.org/10.1061/JTEPBS.TEENG-9521",
+    "cat": "リスク予測",
+    "abstract": true,
+    "pdf": true
+  },
+  {
+    "id": "CRUISE",
+    "venue": "IROS 2025",
+    "title": "CRUISE: Cooperative Reconstruction and Editing in V2X Scenarios using Gaussian Splatting",
+    "jp": "車載・路側の両視点から編集できる交通シーンを作る",
+    "ja": "背景と移動物体を分けて3D空間に再構成する。車両を編集した場面を車載と路側の両視点で描画し、学習データの拡張に使う。",
+    "en": "The method reconstructs the background and moving actors separately. Edited scenes can be rendered from both vehicle and infrastructure viewpoints for data augmentation.",
+    "q": "車両を追加したとき、両視点で遮蔽の順序と位置が一致するか調べる。",
+    "t": "After adding a vehicle, check position and occlusion order across both views.",
+    "url": "https://arxiv.org/pdf/2507.18473",
+    "cat": "環境再構築",
+    "abstract": false,
+    "pdf": true
+  },
+  {
+    "id": "RiskProp",
+    "venue": "CVPR 2026",
+    "title": "RiskProp: Collision-Anchored Self-Supervised Risk Propagation for Early Accident Anticipation",
+    "jp": "衝突時点を手がかりに事故の予兆を学ぶ",
+    "ja": "事故映像の衝突時点を基準に、それ以前の各フレームの危険度を学習する。車載映像で検証されたスコアを路側映像に移すには再評価が必要になる。",
+    "en": "Collision timing provides supervision for learning risk scores in earlier video frames. Scores evaluated on dashcam footage require separate validation on fixed cameras.",
+    "q": "通常走行の長い映像を含め、時間当たりの誤警報数と警告の早さを測る。",
+    "t": "Include long stretches of normal traffic and report false alarms per hour alongside lead time.",
+    "url": "https://openaccess.thecvf.com/content/CVPR2026/papers/Zou_RiskProp_Collision-Anchored_Self-Supervised_Risk_Propagation_For_Early_Accident_Anticipation_CVPR_2026_paper.pdf",
+    "cat": "リスク予測",
+    "abstract": false,
+    "pdf": true
+  },
+  {
+    "id": "V2X-Graph",
+    "venue": "NeurIPS 2024",
+    "title": "Learning Cooperative Trajectory Representations for Motion Forecasting",
+    "jp": "複数の視点から得た軌道をグラフで統合する",
+    "ja": "車載と路側で観測した軌道の対応関係と交通参加者同士の相互作用をグラフで表し、将来の移動を予測する。",
+    "en": "A graph represents track associations across viewpoints and interactions between road users. The model uses both relationships to forecast motion.",
+    "q": "同一車両の対応付けを意図的に乱し、予測誤差が増える場面を調べる。",
+    "t": "Perturb cross-view track associations and identify where forecast errors grow.",
+    "url": "https://proceedings.neurips.cc/paper_files/paper/2024/file/1812042b83f20707a898ff6f8af7db84-Paper-Conference.pdf",
+    "cat": "軌道予測",
+    "abstract": false,
+    "pdf": true
+  },
+  {
+    "id": "DenseLearning",
+    "venue": "Nature Communications 2026",
+    "title": "Breaking Through Safety Performance Stagnation in Autonomous Vehicles with Dense Learning",
+    "jp": "失敗例と成功例から運転方策を改善する",
+    "ja": "学習への寄与と出現頻度を考慮して失敗例と成功例を選ぶ。ある場面を改善すると別の場面が悪化する問題を運転方策の学習で検討した。",
+    "en": "Training selects informative successes and failures using their contribution to learning and their exposure frequency. The study examines regressions across driving scenarios.",
+    "q": "予測器への応用では、再学習の前後で交差点別の見逃し率を比較する。",
+    "t": "For a forecasting adaptation, compare missed-event rates by intersection before and after retraining.",
+    "url": "https://www.nature.com/articles/s41467-026-69761-x.pdf",
+    "cat": "継続学習",
+    "abstract": false,
+    "pdf": true
+  },
+  {
+    "id": "NeuralNDE",
+    "venue": "Nature Communications 2023",
+    "title": "Learning Naturalistic Driving Environment with Statistical Realism",
+    "jp": "通常交通とまれな事故の統計を一緒に再現する",
+    "ja": "実軌道から複数車両の相互作用を学び、事故やニアミスの発生傾向を調整する。速度や車間距離など日常の交通統計も検証する。",
+    "en": "The simulator learns interactions from observed trajectories and refines crash and near-miss patterns. Evaluation also covers everyday speeds and following distances.",
+    "q": "未使用の交差点で、交通量当たりのニアミス件数と速度分布を照合する。",
+    "t": "Compare exposure-adjusted near-miss counts and speed distributions at held-out intersections.",
+    "url": "https://www.nature.com/articles/s41467-023-37677-5.pdf",
+    "cat": "希少事象",
+    "abstract": false,
+    "pdf": true
+  },
+  {
+    "id": "D2RL",
+    "venue": "Nature 2023",
+    "title": "Dense Reinforcement Learning for Safety Validation of Autonomous Vehicles",
+    "jp": "まれな事故を効率よく探索して事故率を推定する",
+    "ja": "周辺車両の行動を学習し、重要な状態に学習を集中させる。試験で増やした危険事象は尤度比で補正し、基準とする自然交通モデルでの事故率を推定する。",
+    "en": "Background vehicles learn to concentrate testing on informative situations. Likelihood ratios correct for oversampling when estimating crash rates under the reference traffic model.",
+    "q": "通常抽出と重点抽出の推定値と信頼区間を比べ、少数の重みに結果が偏らないか調べる。",
+    "t": "Compare estimates and intervals under ordinary and importance sampling. Check whether a few weights dominate.",
+    "url": "https://doi.org/10.1038/s41586-023-05732-2",
+    "cat": "希少事象",
+    "abstract": false,
+    "pdf": true
+  },
+  {
+    "id": "CorrectionPlanner",
+    "jp": "衝突の可能性を評価し行動を修正する",
+    "venue": "2026",
+    "url": "https://raw.githubusercontent.com/mlresearch/v306/main/assets/guo26ae/guo26ae.pdf",
+    "cat": "継続学習"
+  },
+  {
+    "id": "MotionDiffuser",
+    "jp": "複数の交通参加者の未来を同時に生成する",
+    "venue": "2023",
+    "url": "https://arxiv.org/pdf/2306.03083",
+    "cat": "軌道予測"
+  },
+  {
+    "id": "V2X-Seq",
+    "jp": "路車協調の追跡・予測データセット",
+    "venue": "2023",
+    "url": "https://arxiv.org/pdf/2305.05938",
+    "cat": "軌道予測"
+  },
+  {
+    "id": "OccWorld",
+    "jp": "3D占有状態と自車移動を予測する",
+    "venue": "2024",
+    "url": "https://arxiv.org/pdf/2311.16038",
+    "cat": "環境再構築"
+  },
+  {
+    "id": "UniSim",
+    "jp": "実走行ログからセンサ観測を再現する",
+    "venue": "2023",
+    "url": "https://arxiv.org/pdf/2308.01898",
+    "cat": "環境再構築"
+  },
+  {
+    "id": "GAIA-2",
+    "jp": "多視点の走行映像を条件付きで生成する",
+    "venue": "2025",
+    "url": "https://arxiv.org/pdf/2503.20523",
+    "cat": "環境再構築"
+  },
+  {
+    "id": "STRIVE",
+    "jp": "回避できる危険場面を探索する",
+    "venue": "2022",
+    "url": "https://nv-tlabs.github.io/STRIVE/docs/strive.pdf",
+    "cat": "希少事象"
+  },
+  {
+    "id": "KING",
+    "jp": "危険場面を生成して模倣学習に使う",
+    "venue": "2022",
+    "url": "https://www.cvlibs.net/publications/Hanselmann2022ECCV.pdf",
+    "cat": "希少事象"
+  },
+  {
+    "id": "DreamerV3",
+    "jp": "想像した未来から行動を学ぶ",
+    "venue": "2025",
+    "url": "https://arxiv.org/pdf/2301.04104",
+    "cat": "継続学習"
+  },
+  {
+    "id": "Think2Drive",
+    "jp": "潜在世界モデルで運転方策を学ぶ",
+    "venue": "2024",
+    "url": "https://arxiv.org/pdf/2402.16720",
+    "cat": "継続学習"
+  },
+  {
+    "id": "CLoSe-WAM",
+    "jp": "閉ループで運転計画を修正する",
+    "venue": "2026",
+    "url": "https://arxiv.org/pdf/2612.05381",
+    "cat": "プレプリント"
+  }
+]

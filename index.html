@@ -42,7 +42,7 @@
    <a class="dash-card card-last-camp" href="https://sase-apps.vercel.app/camp/"><h3>前回のキャンプ</h3><div id="campLastContent">読み込み中…</div></a>
   </div></section>
  </main>
- <section id="appsPanel" hidden><div class="apps-intro"><p class="eyebrow">OUR FAMILY APPS</p><h2>暮らしに、ひとつながり。</h2><p>予定も、記録も、これからの楽しみも。</p></div><div class="section-heading"><h2>家族のアプリ</h2><span class="section-caption">8つの小さな道具</span></div><div class="app-grid" id="appGrid"></div></section>
+ <section id="appsPanel" hidden><div class="apps-intro"><p class="eyebrow">OUR FAMILY APPS</p><h2>暮らしに、ひとつながり。</h2><p>予定も、記録も、これからの楽しみも。</p></div><div class="section-heading"><h2>家族のアプリ</h2><span class="section-caption">9つの小さな道具</span></div><div class="app-grid" id="appGrid"></div></section>
  <section id="schedulePanel" hidden aria-label="共有予定帳"><p class="schedule-loading" id="scheduleLoading" role="status">予定帳を準備しています…</p><iframe id="scheduleFrame" title="夫婦の共有予定帳"></iframe></section><footer class="footer">家族の毎日を、少し心地よく。</footer>
 </div>
 <nav class="home-nav" aria-label="メインメニュー">
@@ -107,7 +107,7 @@
 
     function renderApps() {
       var grid = document.getElementById('appGrid');
-      [APPS[3], APPS[4], APPS[2], APPS[1], APPS[0], APPS[6], APPS[7], APPS[5]].forEach(function(app) {
+      [APPS[3], APPS[4], APPS[2], APPS[1], APPS[0], APPS[6], APPS[7], APPS[5], {name:'私の論文管理',desc:'日英で読み、分野ごとに読む順と進み具合を記録。',url:'/papers',icon:'/papers/book.svg',color:'#14685f',colorLight:'#def3e9'}].forEach(function(app) {
         var card = document.createElement('a');
         card.href      = app.url;
         card.target    = '_self';
