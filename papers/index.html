@@ -12,6 +12,7 @@
 <div id="status" role="status">アカウントを確認中…</div>
 <dialog><form id="form"><h2>論文を追加</h2><label>タイトル<input required maxlength="160" name="paper"></label><label>原文またはPDFのURL<input type="url" required pattern="https://.+" placeholder="https://" name="url"></label><label>カテゴリー<select name="cat"></select></label><div class="line"><button type="button" id="cancel">戻る</button><button class="primary">保存</button></div></form></dialog>
 <script>
+let paired=new Set();
 const $=s=>document.querySelector(s), esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 let key,books,cats;
 const options=sel=>cats.map(x=>'<option '+(x===sel?'selected':'')+' value="'+esc(x)+'">'+esc(x)+'</option>').join('');
@@ -28,6 +29,7 @@ function draw(){
  if(($('#unread').checked&&b.read)||![b.id,b.jp,b.title,b.venue,b.ja,b.en].join(' ').toLowerCase().includes($('#search').value.toLowerCase().trim()))return;
  const k=books.indexOf(b);if(!next&&!b.read)next=b.id;
  rows+='<article class="'+(b.read?'read':'')+'" data-k="'+k+'"><div class="line"><b>'+String(i+1).padStart(2,'0')+'　'+esc(b.id)+'</b><label><input type="checkbox" '+(b.read?'checked':'')+'> 既読</label></div><small>'+esc(b.venue)+(b.abstract?' · 抄録ベース':'')+'</small><p>'+esc(b.jp)+'</p><div class="line">'+(b.pdf?'<a href="/papers/'+b.id+'.pdf" target="_blank">日英解説 PDF ↗</a>':'')+'<a target="_blank" rel="noopener noreferrer" href="'+esc(b.url)+'">原文サイト ↗</a></div>'+
+ (paired.has(b.id)&&!b.custom?'<div class="line"><a style="background:#e3f3ea;border-radius:10px;padding:9px 14px" href="/papers/read?id='+encodeURIComponent(b.id)+'" target="_blank" rel="noopener">英日対訳 PDF ↗　<small>原文＋機械訳</small></a></div>':'')+
  (b.pdf?'<details><summary>ここで読む · JA / EN</summary><b>'+esc(b.title)+'</b><p>'+esc(b.ja)+'</p><p>'+esc(b.en)+'</p><b>実験のヒント</b><p>'+esc(b.q)+'</p>'+esc(b.t)+'</details>':'')+
  '<details><summary>読む順・分類を変更</summary><div class="line"><button data-d="-1" '+(!i?'disabled':'')+'>↑ 早く</button><button data-d="1" '+(i===group.length-1?'disabled':'')+'>↓ 後で</button><select aria-label="移動先">'+options(cat)+'</select></div></details></article>'
  });if(rows||f.value)html+='<h2>'+esc(cat)+'　<small>'+group.filter(b=>b.read).length+' / '+group.length+' 読了</small></h2>'+(rows||'該当する論文はありません。')
@@ -40,13 +42,14 @@ $('#filter').onchange=$('#unread').onchange=$('#search').oninput=draw;
 $('#category').onclick=()=>{let x=prompt('新しいカテゴリー名')?.trim();if(!x)return;if(!cats.includes(x))cats.push(x);save();$('#filter').value=x;draw()};
 $('#add').onclick=()=>{$('dialog select').innerHTML=options($('#filter').value);$('dialog').showModal()};
 $('#cancel').onclick=()=>$('dialog').close();
-$('#form').onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));if(!d.paper.trim()||new URL(d.url).protocol!=='https:')return;books.push({id:d.paper.trim(),cat:d.cat,url:d.url,jp:'',venue:'追加した論文'});$('#filter').value=d.cat;$('#search').value='';save();e.target.reset();$('dialog').close()};
+$('#form').onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));if(!d.paper.trim()||new URL(d.url).protocol!=='https:')return;books.push({custom:true,id:d.paper.trim(),cat:d.cat,url:d.url,jp:'',venue:'追加した論文'});$('#filter').value=d.cat;$('#search').value='';save();e.target.reset();$('dialog').close()};
 async function init(){
  const cfg=await (await fetch('/config.json')).json(),db=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseKey);
  if(!await FamilyAccount.requireSession(db))return;
  key='sase.papers.v1.'+(await db.auth.getSession()).data.session.user.id;
  const state=JSON.parse(localStorage.getItem(key)||'null');
- books=state?.books||await (await fetch('/papers/library.json')).json();cats=state?.cats||[...new Set(books.map(x=>x.cat))];
+ const seed=await (await fetch('/papers/library.json')).json();paired=new Set(seed.filter(b=>!b.abstract).map(b=>b.id));
+ books=state?.books||seed;cats=state?.cats||[...new Set(books.map(x=>x.cat))];
  draw();$('#status').textContent='';$('main').hidden=false
 }
 init().catch(()=>$('#status').textContent='読み込みに失敗しました。通信を確認して再読み込みしてください。')

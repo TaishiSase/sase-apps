@@ -1,0 +1,26 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>英日対訳 PDF</title>
+<style>body{margin:10vh auto;padding:22px;max-width:480px;color:#163f39;background:#f7f6ef;font:16px/1.8 system-ui}a{color:#12665f}section{margin-top:22px;border-radius:20px;background:white;padding:22px}h1{font-size:22px;overflow-wrap:anywhere}small{color:#4e6363}#open{background:#14685f;color:white;border-radius:12px;padding:13px;text-align:center;text-decoration:none;display:block;margin-bottom:12px}[hidden]{display:none!important}</style>
+<script src="/family-account.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<a href="/papers">‹ 論文一覧</a><section><h1>英日対訳 PDF</h1><p id="msg" role="status">ログインを確認中…</p>
+<a id="open" hidden>英日対訳 PDF を開く</a><a id="save" hidden>端末に保存</a><p><small>奇数ページが英語原文、偶数ページが日本語の機械訳です。段組みや専門用語に誤訳・抜けがあるため、数値・式・図表は原文でご確認ください。</small></p></section>
+<script>
+async function read(){
+ const id=new URLSearchParams(location.search).get('id'),cfg=await (await fetch('/config.json')).json();
+ const db=supabase.createClient(cfg.supabaseUrl,cfg.supabaseKey);
+ if(!await FamilyAccount.requireSession(db))return;
+ const token=(await db.auth.getSession()).data.session.access_token;
+ const res=await fetch('/api/paper-access?id='+encodeURIComponent(id),{method:'POST',headers:{Authorization:'Bearer '+token}});
+ if(!res.ok){msg.textContent=res.status===403?'パパのアカウントでログインしてください。':'対訳を取得できません。ログインと通信を確認してください。';return}
+ const key=await crypto.subtle.importKey('raw',Uint8Array.from(atob((await res.json()).key),x=>x.charCodeAt(0)),'AES-GCM',false,['decrypt']);
+ document.querySelector('h1').textContent=id+' 英日対訳';msg.textContent='PDFを準備しています…';
+ const blob=await fetch('/papers/reader/'+encodeURIComponent(id)+'.bin');
+ if(!blob.ok)throw Error();
+ const bytes=new Uint8Array(await blob.arrayBuffer());
+ const pdf=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.subarray(0,12)},key,bytes.subarray(12));
+ const url=URL.createObjectURL(new Blob([pdf],{type:'application/pdf'}));
+ for(const a of document.querySelectorAll('section a')){a.href=url;a.hidden=false}
+ document.querySelector('#save').download=id+'_EN-JA.pdf';
+ msg.textContent='準備完了 · '+(pdf.byteLength/1e6).toFixed(1)+' MB';
+}
+read().catch(()=>document.querySelector('#msg').textContent='読み込みに失敗しました。再読み込みしてください。')
+</script></html>
