@@ -1,7 +1,7 @@
 <!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>私の論文管理 | Sase Home</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;padding:18px 16px 60px;max-width:780px;background:#f7f6ef;color:#183b38;font:15px/1.65 system-ui,sans-serif;overflow-wrap:anywhere}a{color:#12665f;font-weight:600;text-decoration:none}main{margin-top:20px}header,nav,.line,footer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.family-account-bar,small,footer{font-size:12px;color:#546965}h1{font-size:26px;margin:0}h2{font-size:17px;margin:22px 0 8px}button,select,input{font:inherit;color:inherit;padding:9px 12px;background:white;border:1px solid #c6d5ce;border-radius:11px;max-width:100%}button,summary,label{cursor:pointer}button:disabled{opacity:.35}button.primary{background:#165d55;color:white}section{background:#164f49;color:white;border-radius:19px;padding:19px;margin:16px 0}section a{color:#e3f6d0}progress{width:100%;accent-color:#c5ea99;height:13px}article{background:white;border:1px solid #e5e6dc;border-radius:15px;padding:15px;margin:8px 0}article b{font-size:18px}article p{margin:6px 0 12px}article a,summary{font-size:14px;padding:8px 0}input[type=checkbox]{width:20px;height:20px;vertical-align:middle;accent-color:#12665f}label{padding:6px 0}details{border-top:1px solid #eee;margin-top:7px}dialog{border:0;border-radius:18px;width:min(92%,410px);color:inherit}dialog input,dialog select{width:100%;margin-bottom:10px}dialog::backdrop{background:#1236}footer{margin-top:30px}#search{width:100%;margin-bottom:10px}.read{background:#edf5ef}.read b{color:#53726d}summary{color:#42625c}nav{font-size:14px}strong{font-size:22px}
-</style>
+nav select{min-width:0;max-width:100%;flex:1}nav{flex-wrap:wrap}nav label,nav button{white-space:nowrap}</style>
 <script src="/family-account.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <main hidden><header><a href="/#apps">‹ Sase Home</a><button id="add">＋ 論文を追加</button></header>
 <h1><img src="/papers/book.svg" width="27" alt=""> 私の論文管理</h1>
@@ -14,9 +14,10 @@
 <script>
 let paired=new Set();
 const $=s=>document.querySelector(s), esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const wam='ワールドアクションモデル';
 let key,books,cats;
 const options=sel=>cats.map(x=>'<option '+(x===sel?'selected':'')+' value="'+esc(x)+'">'+esc(x)+'</option>').join('');
-function save(){try{localStorage.setItem(key,JSON.stringify({books,cats}))}catch{alert('保存できません。ブラウザの空き容量と設定を確認してください。')}draw()}
+function save(){try{localStorage.setItem(key,JSON.stringify({books,cats,wamVersion:1}))}catch{alert('保存できません。ブラウザの空き容量と設定を確認してください。')}draw()}
 function draw(){
  const f=$('#filter'),val=f.value;f.innerHTML='<option value="">すべての分類</option>'+options(val);
  const done=books.filter(b=>b.read).length;
@@ -49,7 +50,25 @@ async function init(){
  key='sase.papers.v1.'+(await db.auth.getSession()).data.session.user.id;
  const state=JSON.parse(localStorage.getItem(key)||'null');
  const seed=await (await fetch('/papers/library.json')).json();paired=new Set(seed.filter(b=>!b.abstract).map(b=>b.id));
- books=state?.books||seed;cats=state?.cats||[...new Set(books.map(x=>x.cat))];
+ books=state?.books||seed;
+ if(state){
+   const known=new Map(books.filter(b=>!b.custom).map(b=>[b.id,b]));
+   const added=[];
+   for(const item of seed){
+     const existing=known.get(item.id);
+     if(!existing){added.push(item);continue}
+     if(!state.wamVersion && item.priorCat===existing.cat) existing.cat=wam;
+   }
+   books.push(...added);
+   if(!state.wamVersion){
+     const ordered=seed.filter(b=>b.cat===wam).map(b=>known.get(b.id)||b).filter(b=>b.cat===wam);
+     books=[...ordered,...books.filter(b=>!ordered.includes(b))];
+   }
+ }
+ cats=[...new Set([wam,...(state?.cats||[]),...books.map(x=>x.cat)])];
+ if(new URLSearchParams(location.search).get('category')==='wam'){
+   $('#filter').innerHTML=options(wam);
+ }
  draw();$('#status').textContent='';$('main').hidden=false
 }
 init().catch(()=>$('#status').textContent='読み込みに失敗しました。通信を確認して再読み込みしてください。')

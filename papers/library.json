@@ -1,5 +1,64 @@
 [
   {
+    "id": "V2X-Seq",
+    "jp": "路車協調の追跡・予測データセット",
+    "venue": "2023",
+    "url": "https://arxiv.org/pdf/2305.05938",
+    "cat": "ワールドアクションモデル",
+    "priorCat": "軌道予測"
+  },
+  {
+    "id": "Waymax",
+    "jp": "高速な交通シミュレーターで、ログ再生と周囲が反応する走行を比較する",
+    "venue": "2023 · NeurIPS",
+    "url": "https://arxiv.org/pdf/2310.08710",
+    "cat": "ワールドアクションモデル"
+  },
+  {
+    "id": "NADE",
+    "jp": "自然な行動の頻度と衝突の危険度から、重点的に試す行動を選ぶ",
+    "venue": "2021 · Nature Communications",
+    "url": "https://www.nature.com/articles/s41467-021-21007-8",
+    "cat": "ワールドアクションモデル"
+  },
+  {
+    "id": "D2RL",
+    "venue": "Nature 2023",
+    "title": "Dense Reinforcement Learning for Safety Validation of Autonomous Vehicles",
+    "jp": "まれな事故を効率よく探索して事故率を推定する",
+    "ja": "周辺車両の行動を学習し、重要な状態に学習を集中させる。試験で増やした危険事象は尤度比で補正し、基準とする自然交通モデルでの事故率を推定する。",
+    "en": "Background vehicles learn to concentrate testing on informative situations. Likelihood ratios correct for oversampling when estimating crash rates under the reference traffic model.",
+    "q": "通常抽出と重点抽出の推定値と信頼区間を比べ、少数の重みに結果が偏らないか調べる。",
+    "t": "Compare estimates and intervals under ordinary and importance sampling. Check whether a few weights dominate.",
+    "url": "https://doi.org/10.1038/s41586-023-05732-2",
+    "cat": "ワールドアクションモデル",
+    "abstract": false,
+    "pdf": true,
+    "priorCat": "希少事象"
+  },
+  {
+    "id": "GAIA-2",
+    "jp": "多視点の走行映像を条件付きで生成する",
+    "venue": "2025",
+    "url": "https://arxiv.org/pdf/2503.20523",
+    "cat": "ワールドアクションモデル",
+    "priorCat": "環境再構築"
+  },
+  {
+    "id": "Waymo-WM",
+    "jp": "運転操作や配置を変え、カメラとLiDARの未来を生成する。動画は原文サイトへ",
+    "venue": "2026 · Waymo公式技術記事（本文・動画キャプション）",
+    "url": "https://waymo.com/blog/2026/02/the-waymo-world-model-a-new-frontier-for-autonomous-driving-simulation/",
+    "cat": "ワールドアクションモデル"
+  },
+  {
+    "id": "PhysWAM",
+    "jp": "多視点映像・距離・自車運動の予測に幾何学的な整合性を持たせる",
+    "venue": "2026 · arXiv プレプリント",
+    "url": "https://arxiv.org/pdf/2609.37970",
+    "cat": "ワールドアクションモデル"
+  },
+  {
     "id": "V2XPnP",
     "venue": "ICCV 2025",
     "title": "Vehicle-to-Everything Spatio-Temporal Fusion for Multi-Agent Perception and Prediction",
@@ -126,20 +185,6 @@
     "pdf": true
   },
   {
-    "id": "D2RL",
-    "venue": "Nature 2023",
-    "title": "Dense Reinforcement Learning for Safety Validation of Autonomous Vehicles",
-    "jp": "まれな事故を効率よく探索して事故率を推定する",
-    "ja": "周辺車両の行動を学習し、重要な状態に学習を集中させる。試験で増やした危険事象は尤度比で補正し、基準とする自然交通モデルでの事故率を推定する。",
-    "en": "Background vehicles learn to concentrate testing on informative situations. Likelihood ratios correct for oversampling when estimating crash rates under the reference traffic model.",
-    "q": "通常抽出と重点抽出の推定値と信頼区間を比べ、少数の重みに結果が偏らないか調べる。",
-    "t": "Compare estimates and intervals under ordinary and importance sampling. Check whether a few weights dominate.",
-    "url": "https://doi.org/10.1038/s41586-023-05732-2",
-    "cat": "希少事象",
-    "abstract": false,
-    "pdf": true
-  },
-  {
     "id": "CorrectionPlanner",
     "jp": "衝突の可能性を評価し行動を修正する",
     "venue": "2026",
@@ -154,13 +199,6 @@
     "cat": "軌道予測"
   },
   {
-    "id": "V2X-Seq",
-    "jp": "路車協調の追跡・予測データセット",
-    "venue": "2023",
-    "url": "https://arxiv.org/pdf/2305.05938",
-    "cat": "軌道予測"
-  },
-  {
     "id": "OccWorld",
     "jp": "3D占有状態と自車移動を予測する",
     "venue": "2024",
@@ -172,13 +210,6 @@
     "jp": "実走行ログからセンサ観測を再現する",
     "venue": "2023",
     "url": "https://arxiv.org/pdf/2308.01898",
-    "cat": "環境再構築"
-  },
-  {
-    "id": "GAIA-2",
-    "jp": "多視点の走行映像を条件付きで生成する",
-    "venue": "2025",
-    "url": "https://arxiv.org/pdf/2503.20523",
     "cat": "環境再構築"
   },
   {
